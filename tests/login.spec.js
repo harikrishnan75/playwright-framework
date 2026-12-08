@@ -5,15 +5,14 @@ import { test , expect } from '../fixtures/index.js';
 import { randomCheckoutInfo } from '../utils/dataGenerater.js';
 
 test('standard user can log in', async ({ page,loginPage }) => {
-  await loginPage.goto();
-  await loginPage.login(users.standard.username, users.standard.password);
-
+  // await loginPage.goto();
+  // await loginPage.login(users.standard.username, users.standard.password);
+  await page.goto('/inventory.html'); 
   await expect(page).toHaveURL(/inventory/);
 });
 
 test('Inventory test', async({page, checkout_Page, inventoryPage, loginPage})=>{
-  await loginPage.goto();
-  await loginPage.login(users.standard.username, users.standard.password);
+  await page.goto('/inventory.html');                 // not loginPage.goto()
   await expect(page).toHaveURL(/inventory/);
 
   await inventoryPage.addItem('Sauce Labs Bike Light');

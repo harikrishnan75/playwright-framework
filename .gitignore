@@ -9,3 +9,5 @@ node_modules/
 .env
 # test-data/users.js
 .txt
+notesforweek1&2.txt
+.auth

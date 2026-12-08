@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
+
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -25,9 +27,14 @@ export default defineConfig({
   
 
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+  { name: 'setup', testMatch: /auth\.setup\.js/ },
+  {
+    name: 'chromium',
+    use: {
+      ...devices['Desktop Chrome'],
+      storageState: 'playwright/.auth/standard.json',
     },
-  ],
+    dependencies: ['setup'],
+  },
+],
 });
