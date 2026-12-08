@@ -17,7 +17,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
     launchOptions: {
-      slowMo: 1000,                 // 1 second between actions (learning only)
+       args: ['--start-maximized'],  
+      slowMo: 1000
+                     // 1 second between actions (learning only)
     },
   },
   

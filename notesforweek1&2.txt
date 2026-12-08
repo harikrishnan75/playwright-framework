@@ -1,0 +1,191 @@
+# Playwright Interview Notes
+
+Short Q&A notes built while learning. Updated after every topic.
+
+---
+
+## Week 1: Playwright fundamentals
+
+### JavaScript basics
+
+**Q: What do `async` and `await` do?**
+`async` marks a function that has waiting steps inside. `await` waits for a step to finish before the next line runs.
+```javascript
+await page.goto('/');   // waits for the page to open
+```
+
+**Q: What happens if you forget `await`?**
+The next line runs too early, so the test fails randomly. It is the most common beginner bug.
+
+**Q: Does creating a locator need `await`?**
+No. A locator is created instantly. Only the action needs `await`.
+```javascript
+const title = page.locator('.title');   // no await
+await title.click();                     // await the action
+```
+
+**Q: What is a class, an object, and `new`?**
+A class is a blueprint, an object is the real thing built from it, and `new` builds it.
+```javascript
+const loginPage = new LoginPage(page);
+```
+
+**Q: What happens if you call a class without `new`?**
+JavaScript throws: *Class constructor cannot be invoked without 'new'*.
+
+**Q: Why is `.spec.js` used in test file names?**
+`spec` means specification. Playwright runs only files matching `*.spec.js` or `*.test.js`. Helpers like page objects are not named `.spec`, so they are ignored.
+
+### Locators and assertions
+
+**Q: What is the locator priority?**
+Role, then label or placeholder, then test ID, then text, then CSS, then XPath last.
+
+**Q: What is a strict mode violation?**
+A locator matched more than one element, so Playwright refuses to guess. Fix it by making the locator more specific (add `name`, filter, or use a test ID).
+
+**Q: What is a web-first assertion?**
+An `expect` that retries until it passes or times out.
+```javascript
+await expect(locator).toBeVisible();
+```
+
+**Q: How do you find an item inside a repeated list?**
+Filter, then chain.
+```javascript
+const item = page.locator('.inventory_item', { hasText: 'Sauce Labs Bike Light' });
+await item.getByRole('button', { name: 'Add to cart' }).click();
+```
+
+**Q: Does XPath support `contains`?**
+Yes: `//div[contains(text(), 'Bike Light')]`. Use XPath only as a last resort in Playwright.
+
+### Auto-waiting and timeouts
+
+**Q: What is auto-waiting?**
+Before each action, Playwright waits until the element is attached, visible, stable, enabled, and not covered. We never use fixed sleeps like `waitForTimeout`.
+
+**Q: What are the main timeouts?**
+
+| Timeout | Default | Limits |
+|---|---|---|
+| Test | 30s | The whole test |
+| Expect | 5s | One assertion |
+| Action | none | One click, fill, etc. |
+
+### Browser and page handling
+
+**Q: Browser, context, and page?**
+Browser is the app, context is an isolated session (like an incognito window), and page is a tab.
+
+**Q: Why does every test log in again?**
+Every test gets a new context with no saved login.
+
+**Q: When do you need `browser.newContext()`?**
+When you need a separate isolated session, such as two users at the same time (admin and customer).
+
+**Q: How do you catch a popup?**
+Listen first, then click, then await the result. The click can open the tab instantly, so we must already be listening.
+```javascript
+const popupPromise = page.waitForEvent('popup');
+await link.click();
+const popup = await popupPromise;
+```
+
+**Q: `popup` vs `dialog` event?**
+`popup` is a new tab or window. `dialog` is an alert, confirm, or prompt box.
+
+---
+
+## Week 2: Framework architecture
+
+### Page Object Model
+
+**Q: What is the Page Object Model?**
+One class per page that holds its locators and actions. If a locator changes, you fix one file.
+
+**Q: Where do assertions go, in the page object or the test?**
+In the test.
+
+**Q: Difference between `LoginPage` and `loginPage`?**
+`LoginPage` is the class (blueprint). `loginPage` is the object built from it.
+
+**Q: What are functions inside a class called?**
+Methods.
+
+### Fixtures
+
+**Q: What is a fixture?**
+Something Playwright prepares and hands to the test, like `page`. Custom fixtures let you write `new LoginPage(page)` once.
+```javascript
+loginPage: async ({ page }, use) => { await use(new LoginPage(page)); },
+```
+
+**Q: What does `use` do?**
+It hands the object to the test and pauses until the test ends, so code after it can do cleanup. Three stages: setup, hand over, cleanup.
+
+**Q: What does `base.extend` do?**
+Adds your own fixtures to Playwright's `test`.
+
+**Q: Why re-export `expect` from the fixtures file?**
+So tests import `test` and `expect` from one place. Importing `expect` from `@playwright/test` in the test also works.
+
+### Hooks
+
+**Q: `beforeEach` vs `beforeAll`?**
+`beforeEach` runs before every test. `beforeAll` runs once per file.
+
+**Q: Why not log in inside `beforeAll`?**
+Each test has a new context, so a login done once is lost. Login belongs in `beforeEach`.
+
+**Q: Hook or fixture?**
+A hook is for a routine in one file. A fixture is for a reusable object across many files.
+
+### Test data, configuration, utilities
+
+**Q: Test data vs configuration?**
+Test data is what tests use (users, products). Configuration is how the framework runs (baseURL, timeouts).
+
+**Q: What is a utility?**
+A small reusable helper not tied to one page, like `randomCheckoutInfo()`.
+
+**Q: Why generate random data?**
+Fresh values each run and no repeated typing.
+
+### Running tests
+
+**Q: How do you run tests one at a time?**
+```javascript
+fullyParallel: false,
+workers: 1,
+```
+
+---
+
+## Git and security
+
+**Q: What does `.gitignore` do?**
+It stops listed files from being added to GitHub. It does not remove files already uploaded (that needs `git rm --cached`).
+
+**Q: Where do real secrets go?**
+In `.env`, which is listed in `.gitignore`. Add the `.gitignore` entry before adding secrets.
+
+**Q: What is `.env.example` for?**
+It shows which variables are needed, with no secret values.
+
+**Q: What is `index.lock`?**
+A temporary file Git creates while it works. If it gets stuck, close other Git programs and delete `.git/index.lock`.
+
+**Q: Why use the exact file name case in imports?**
+Windows ignores capital letters, but Linux, Mac, and CI do not, so a wrong case fails there.
+
+---
+
+## Bugs I personally hit (interview stories)
+
+1. **Strict mode violation:** `getByRole('button')` matched 3 elements. Fixed by adding `name`.
+2. **Case-sensitive names:** `info.LastName` returned `undefined` because the key was `lastName`. No error, but the test broke.
+3. **Typo in file name:** `dataGenerater.js` vs `dataGenerator.js` caused "No tests found".
+4. **Duplicate import:** `test` imported twice crashed the file load.
+5. **"No tests found" hides the real error:** scroll up to the first red line.
+6. **Stale `index.lock`:** Git blocked until the lock file was deleted.
