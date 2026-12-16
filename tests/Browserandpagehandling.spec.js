@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { Login } from '../utils/login.js';
+import { test, expect } from '../fixtures/index.js';
+import { LoginPage } from '../pages/loginPage.js';
+import { users } from '../test-data/users.js';
 
 test('two contexts do not share state', async ({ browser }) => {
   const context1 = await browser.newContext({ baseURL: 'https://www.saucedemo.com' });
@@ -7,8 +8,15 @@ test('two contexts do not share state', async ({ browser }) => {
   const page1 = await context1.newPage();
   const page2 = await context2.newPage();
 
-  await Login(page1, 'standard_user');
-  await Login(page2, 'problem_user');
+  // one page object per page
+  const loginPage1 = new LoginPage(page1);
+  const loginPage2 = new LoginPage(page2);
+
+  await loginPage1.goto();
+  await loginPage1.login(users.standard.username, users.standard.password);
+
+  await loginPage2.goto();
+  await loginPage2.login(users.problem.username, users.problem.password);
 
   await page1.getByTestId('add-to-cart-sauce-labs-bike-light').click();
   await expect(page1.locator('.shopping_cart_badge')).toHaveText('1');

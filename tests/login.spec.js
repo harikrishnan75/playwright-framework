@@ -11,7 +11,7 @@ test('standard user can log in', async ({ page,loginPage }) => {
   await expect(page).toHaveURL(/inventory/);
 });
 
-test('Inventory test', async({page, checkout_Page, inventoryPage, loginPage})=>{
+test('Inventory test',{ tag: '@smoke' }, async({page, checkout_Page, inventoryPage, loginPage})=>{
   await page.goto('/inventory.html');                 // not loginPage.goto()
   await expect(page).toHaveURL(/inventory/);
 
