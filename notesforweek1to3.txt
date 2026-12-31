@@ -1,0 +1,2634 @@
+# PLAYWRIGHT AUTOMATION TESTING
+## Complete Interview Preparation Notes – Week 1 to Week 3
+
+**Technology:** Playwright + JavaScript  
+**Level:** Beginner to Advanced  
+**Focus:** QA Automation Engineer / Software Testing Engineer Interviews
+
+---
+
+# WEEK 1 – PLAYWRIGHT FUNDAMENTALS
+
+## 1. Git and GitHub
+
+### What is Git?
+
+Git is a version control system used to track changes in source code. It allows developers and QA engineers to maintain different versions of a project.
+
+### What is GitHub?
+
+GitHub is an online platform used to store Git repositories and collaborate with team members.
+
+**Simple difference:**
+- Git = Tracks and manages code changes locally.
+- GitHub = Hosts repositories online.
+
+### Important Git commands
+
+```bash
+git init
+git status
+git add .
+git commit -m "Add login automation"
+git push
+git pull
+git clone <repository-url>
+git branch
+git checkout -b feature-login
+git merge main
+```
+
+### Git workflow
+
+1. Make changes in your project.
+2. Use `git add` to stage changes.
+3. Use `git commit` to save changes locally.
+4. Use `git push` to upload changes to GitHub.
+
+### Important terminology
+
+| Term | Explanation |
+|---|---|
+| Repository | Project tracked by Git |
+| Commit | Saved snapshot of changes |
+| Branch | Separate line of development |
+| Merge | Combines changes from branches |
+| Push | Uploads commits to remote repository |
+| Pull | Downloads and integrates remote changes |
+| Clone | Copies a remote repository |
+| Pull Request | Requests review and merging of changes |
+| Origin | Common default name for remote repository |
+
+### What is .gitignore?
+
+`.gitignore` specifies files and folders that Git should ignore when tracking untracked files.
+
+Example:
+
+```gitignore
+node_modules/
+.env
+playwright/.auth/
+test-results/
+playwright-report/
+```
+
+Important: Adding a file to `.gitignore` does not automatically remove a file already tracked by Git.
+
+To stop tracking an existing file:
+
+```bash
+git rm --cached .env
+```
+
+### How do you protect passwords?
+
+Store sensitive credentials in environment variables using `.env`.
+
+Example:
+
+```env
+USERNAME=standard_user
+PASSWORD=secret_sauce
+```
+
+Access them in JavaScript:
+
+```javascript
+process.env.USERNAME
+process.env.PASSWORD
+```
+
+Never commit actual credentials or authentication files to GitHub.
+
+### Interview Questions
+
+**Q1. What is the difference between Git and GitHub?**
+
+Git is a version control system that tracks code changes. GitHub is an online platform where we store and collaborate on Git repositories.
+
+**Q2. What are the three important steps to upload code?**
+
+`git add` stages changes, `git commit` saves changes locally, and `git push` uploads them to GitHub.
+
+**Q3. What is branching?**
+
+Branching allows developers to work on separate features without directly modifying the main branch.
+
+**Q4. What is a Pull Request?**
+
+A Pull Request is a request to review and merge changes from one branch into another.
+
+**Q5. Does .gitignore remove files already uploaded to GitHub?**
+
+No. It prevents Git from tracking new untracked files. Previously tracked files must be removed from tracking separately.
+
+**Q6. What is a merge conflict?**
+
+A merge conflict occurs when Git cannot automatically combine changes, usually because different branches modified the same part of a file.
+
+**Q7. What is the purpose of git pull?**
+
+It retrieves remote changes and integrates them into the current local branch.
+
+---
+
+## 2. JavaScript Fundamentals for Playwright
+
+Playwright supports JavaScript and TypeScript. Understanding JavaScript is important because browser automation actions are asynchronous.
+
+### 2.1 What is async and await?
+
+Browser operations take time. For example, opening a website, clicking a button or filling a form.
+
+JavaScript uses `async` and `await` to handle asynchronous operations.
+
+- `async`: Declares an asynchronous function.
+- `await`: Waits for a Promise to settle before continuing with the next statement.
+
+Example:
+
+```javascript
+test('Login test', async ({ page }) => {
+
+    await page.goto('/');
+
+    await page.getByPlaceholder('Username')
+        .fill('standard_user');
+
+    await page.getByPlaceholder('Password')
+        .fill('secret_sauce');
+
+    await page.getByRole('button', {
+        name: 'Login'
+    }).click();
+
+});
+```
+
+### Why do we use await?
+
+To ensure that asynchronous browser operations complete in the expected sequence.
+
+Without awaiting an action, the next statement may execute before the operation finishes.
+
+### Important point
+
+Creating a locator does not require `await`.
+
+```javascript
+const loginButton = page.getByRole('button', {
+    name: 'Login'
+});
+
+await loginButton.click();
+```
+
+The locator is created synchronously, but clicking is asynchronous.
+
+### 2.2 What is a class?
+
+A class is a blueprint used to create objects.
+
+In Playwright, we commonly use classes to implement Page Object Model.
+
+```javascript
+export class LoginPage {
+
+    constructor(page) {
+        this.page = page;
+    }
+
+    async login() {
+        await this.page.getByRole('button', {
+            name: 'Login'
+        }).click();
+    }
+}
+```
+
+### 2.3 What is an object?
+
+An object is an instance of a class.
+
+```javascript
+const loginPage = new LoginPage(page);
+```
+
+Here:
+- `LoginPage` = Class.
+- `loginPage` = Object.
+- `new` = Creates an instance.
+- `constructor` = Initializes the object.
+- `this` = Refers to the current object.
+
+### 2.4 What is a constructor?
+
+A constructor is a special method that executes when an object is created.
+
+```javascript
+class LoginPage {
+
+    constructor(page) {
+        this.page = page;
+    }
+
+}
+```
+
+It receives the Playwright page and stores it for use in other methods.
+
+### 2.5 What are import and export?
+
+They allow us to reuse code across different JavaScript files.
+
+Export:
+
+```javascript
+export class LoginPage {
+}
+```
+
+Import:
+
+```javascript
+import { LoginPage } from '../pages/LoginPage.js';
+```
+
+### 2.6 Other important JavaScript concepts
+
+**Destructuring**
+
+Extracting properties from an object.
+
+```javascript
+const { token } = await response.json();
+```
+
+**Template literals**
+
+Using variables inside strings.
+
+```javascript
+const name = 'Hari';
+
+console.log(`Hello ${name}`);
+```
+
+**Arrow functions**
+
+A shorter way to write functions.
+
+```javascript
+const login = async () => {
+    await page.goto('/');
+};
+```
+
+### Interview Questions
+
+**Q1. What are async and await?**
+
+Async declares an asynchronous function, and await waits for a Promise to settle before continuing execution.
+
+**Q2. What happens if you forget await?**
+
+The next statement may execute before the previous asynchronous operation completes, causing unexpected behaviour or test failures.
+
+**Q3. Does creating a locator require await?**
+
+No. Locator creation is synchronous. Browser actions and web-first assertions require await.
+
+**Q4. What is the difference between a class and an object?**
+
+A class is a blueprint, while an object is an instance created from that class.
+
+**Q5. What is the purpose of a constructor?**
+
+It initializes an object when the object is created.
+
+**Q6. What is the difference between import and export?**
+
+Export makes code available to other modules, while import brings exported code into another module.
+
+**Q7. Why do we use .spec.js?**
+
+It is a common Playwright test-file naming convention. Playwright's default test matching recognises `.spec.js` and `.test.js` patterns.
+
+**Q8. What is the difference between import and require?**
+
+`import` belongs to the ES module system, while `require` is used by CommonJS.
+
+---
+
+## 3. Locators in Playwright
+
+### What is a locator?
+
+A locator identifies an element on a web page so that Playwright can interact with it.
+
+Examples:
+- Buttons.
+- Textboxes.
+- Links.
+- Checkboxes.
+- Dropdowns.
+- Product cards.
+
+### Why do we use locators?
+
+Without locators, Playwright cannot identify which element should be clicked, filled or verified.
+
+### Types of locators
+
+**1. getByRole()**
+
+Finds elements using their accessible role and name.
+
+```javascript
+page.getByRole('button', {
+    name: 'Login'
+});
+```
+
+**2. getByLabel()**
+
+Finds form controls using their associated label.
+
+```javascript
+page.getByLabel('Username');
+```
+
+**3. getByPlaceholder()**
+
+Finds elements using placeholder text.
+
+```javascript
+page.getByPlaceholder('Enter username');
+```
+
+**4. getByText()**
+
+Finds elements using visible text.
+
+```javascript
+page.getByText('Products');
+```
+
+**5. getByTestId()**
+
+Finds elements using a test ID attribute.
+
+```javascript
+page.getByTestId('login-button');
+```
+
+**6. CSS locator**
+
+```javascript
+page.locator('#username');
+page.locator('.login-button');
+```
+
+**7. XPath locator**
+
+```javascript
+page.locator('//button[@type="submit"]');
+```
+
+### Recommended locator priority
+
+1. getByRole()
+2. getByLabel()
+3. getByPlaceholder()
+4. getByTestId()
+5. getByText()
+6. CSS and XPath when appropriate.
+
+The best locator is the one that is stable, meaningful and uniquely identifies the intended element.
+
+### Filtering and chaining
+
+Suppose a page contains multiple product cards and each has an Add to Cart button.
+
+We need to select the button belonging to one specific product.
+
+```javascript
+const product = page.locator('.inventory_item')
+    .filter({
+        hasText: 'Sauce Labs Bike Light'
+    });
+
+await product.getByRole('button', {
+    name: 'Add to cart'
+}).click();
+```
+
+Explanation:
+
+1. Find product cards.
+2. Filter the card using product name.
+3. Find the button inside that card.
+4. Click the button.
+
+### What is strict mode violation?
+
+A strict mode violation occurs when an operation requiring a unique target receives a locator matching multiple elements.
+
+Example:
+
+```javascript
+await page.getByRole('button').click();
+```
+
+If three buttons match, Playwright does not guess which one you intended.
+
+Solution:
+
+```javascript
+await page.getByRole('button', {
+    name: 'Add to cart'
+}).click();
+```
+
+### Important locator methods
+
+| Method | Purpose |
+|---|---|
+| `first()` | Selects first match |
+| `last()` | Selects last match |
+| `nth(2)` | Selects third match |
+| `count()` | Counts matching elements |
+| `filter()` | Filters matching elements |
+| `locator()` | Locates elements using CSS/XPath or another selector |
+
+### XPath examples
+
+```javascript
+// Exact text
+//div[text()='Products']
+
+// Partial text
+//div[contains(text(),'Product')]
+
+// Attribute
+//button[@type='submit']
+
+// Parent navigation
+//button[text()='Login']/ancestor::form
+```
+
+### Interview Questions
+
+**Q1. What is a locator?**
+
+A locator identifies a web element so Playwright can interact with or verify it.
+
+**Q2. Why do you prefer getByRole()?**
+
+It uses accessible roles and names, making tests more readable and aligned with how users interact with the application.
+
+**Q3. What is strict mode violation?**
+
+It happens when a locator matches multiple elements for an operation that requires a unique element. We fix it by making the locator more specific.
+
+**Q4. CSS vs XPath?**
+
+CSS locators identify elements using selectors and attributes. XPath supports more complex relationships, including moving to parent and ancestor elements. I prefer stable user-facing locators when available.
+
+**Q5. How do you handle multiple similar product elements?**
+
+I use filtering and chaining to identify the correct parent container and then locate the required element inside it.
+
+**Q6. How do you check whether a locator matches one element?**
+
+```javascript
+await expect(locator).toHaveCount(1);
+```
+
+**Q7. What is the difference between first() and nth()?**
+
+`first()` selects the first matching element. `nth()` selects an element using a zero-based index.
+
+---
+
+## 4. Assertions and Auto-Waiting
+
+### What are assertions?
+
+Assertions verify whether the actual application behaviour matches the expected result.
+
+Example:
+
+After clicking Login, we expect the application to navigate to the inventory page.
+
+```javascript
+await expect(page).toHaveURL(/inventory/);
+```
+
+### What is auto-waiting?
+
+Auto-waiting is a Playwright feature that automatically waits for the required actionability conditions before performing browser actions.
+
+For a click, Playwright checks:
+
+- Element is attached to the DOM.
+- Element is visible.
+- Element is stable.
+- Element is enabled.
+- Element can receive pointer events.
+
+Example:
+
+```javascript
+await page.getByRole('button', {
+    name: 'Login'
+}).click();
+```
+
+We don't need to add an unnecessary fixed sleep before this click.
+
+### What are web-first assertions?
+
+Web-first assertions automatically retry until the expected condition is satisfied or the assertion timeout is reached.
+
+Example:
+
+```javascript
+await expect(page.getByText('Products'))
+    .toBeVisible();
+```
+
+### Common assertions
+
+| Assertion | Purpose |
+|---|---|
+| `toBeVisible()` | Checks visibility |
+| `toBeHidden()` | Checks hidden state |
+| `toHaveText()` | Checks exact text |
+| `toContainText()` | Checks partial text |
+| `toHaveCount()` | Checks number of elements |
+| `toHaveURL()` | Checks URL |
+| `toBeEnabled()` | Checks enabled state |
+| `toBeDisabled()` | Checks disabled state |
+| `toHaveValue()` | Checks input value |
+| `toBeChecked()` | Checks checkbox state |
+
+### toHaveCount vs toHaveText
+
+```javascript
+await expect(badge).toHaveCount(1);
+
+await expect(badge).toHaveText('1');
+```
+
+The first checks that one matching element exists.
+
+The second checks that the element displays the text `1`.
+
+### What are hard and soft assertions?
+
+**Hard assertion:**
+
+Stops the test when an assertion fails.
+
+```javascript
+await expect(page).toHaveTitle('Dashboard');
+```
+
+**Soft assertion:**
+
+Records the failure and allows the test to continue.
+
+```javascript
+await expect.soft(page).toHaveTitle('Dashboard');
+```
+
+### Why should we avoid waitForTimeout()?
+
+```javascript
+await page.waitForTimeout(3000);
+```
+
+This waits for a fixed duration regardless of whether the page is ready.
+
+It can make tests slow and still fail when the application needs more time.
+
+Prefer auto-waiting and meaningful assertions.
+
+### Interview Questions
+
+**Q1. What is auto-waiting?**
+
+Playwright automatically waits for an element to meet the required actionability conditions before performing an action.
+
+**Q2. What are web-first assertions?**
+
+They are assertions that retry automatically until the expected condition is satisfied or the timeout is reached.
+
+**Q3. Why should we avoid waitForTimeout()?**
+
+It creates unnecessary delays and does not guarantee that the application is ready.
+
+**Q4. What is the difference between hard and soft assertions?**
+
+Hard assertions stop the test on failure. Soft assertions record failures and continue execution.
+
+**Q5. How do you wait for an element to disappear?**
+
+```javascript
+await expect(locator).toBeHidden();
+```
+
+**Q6. Why do we use await with expect?**
+
+Web-first assertions are asynchronous and must be awaited so the test waits for the assertion result.
+
+---
+
+## 5. Timeouts in Playwright
+
+### What is a timeout?
+
+A timeout defines the maximum duration allowed for an operation or test to complete.
+
+### Important timeout types
+
+| Timeout | Default | Purpose |
+|---|---:|---|
+| Test timeout | 30 seconds | Complete test execution |
+| Expect timeout | 5 seconds | Assertion retry period |
+| Action timeout | No separate default | Browser action |
+| Navigation timeout | No separate default | Navigation operation |
+
+Action and navigation operations normally remain subject to the overall test timeout unless configured separately.
+
+### Configuration example
+
+```javascript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+
+    timeout: 30000,
+
+    expect: {
+        timeout: 5000
+    },
+
+    use: {
+        actionTimeout: 10000,
+        navigationTimeout: 15000
+    }
+
+});
+```
+
+### Custom timeout for one assertion
+
+```javascript
+await expect(locator).toBeVisible({
+    timeout: 15000
+});
+```
+
+### Interview Questions
+
+**Q1. What are timeouts in Playwright?**
+
+Timeouts define how long Playwright waits for tests, actions, navigation or assertions.
+
+**Q2. What is the default test timeout?**
+
+30 seconds.
+
+**Q3. What is the default expect timeout?**
+
+5 seconds.
+
+**Q4. Your test fails with Timeout 30000ms exceeded. What will you do?**
+
+I will inspect the trace and identify the exact failing operation. Then I will verify the locator, application response, network behaviour and test data before deciding whether a timeout adjustment is necessary.
+
+**Q5. Should we increase the timeout whenever a test fails?**
+
+No. We should investigate the root cause first. Increasing the timeout can hide an actual problem.
+
+---
+
+## 6. Browser, Context and Page
+
+These are three important concepts in Playwright.
+
+### Browser
+
+Represents the browser instance, such as Chromium, Firefox or WebKit.
+
+### Browser Context
+
+A browser context is an isolated browser session.
+
+It has separate cookies, local storage and session state.
+
+Think of it as an incognito session.
+
+### Page
+
+A page represents a browser tab within a browser context.
+
+### Simple comparison
+
+| Component | Meaning |
+|---|---|
+| Browser | Browser instance |
+| Context | Isolated browser session |
+| Page | Browser tab |
+
+### Example
+
+```javascript
+const browser = await chromium.launch();
+
+const context = await browser.newContext();
+
+const page = await context.newPage();
+
+await page.goto('https://example.com');
+```
+
+### Multiple users
+
+```javascript
+const context1 = await browser.newContext();
+const context2 = await browser.newContext();
+
+const page1 = await context1.newPage();
+const page2 = await context2.newPage();
+```
+
+These contexts have independent cookies and storage.
+
+We can use this to test two users, such as an admin and a customer.
+
+### Multiple tabs in the same context
+
+```javascript
+const page1 = await context.newPage();
+const page2 = await context.newPage();
+```
+
+Both pages share the context's session.
+
+### Handling popups and new tabs
+
+We should listen for the popup event before triggering the action.
+
+```javascript
+const popupPromise = page.waitForEvent('popup');
+
+await page.getByText('Open Window').click();
+
+const popup = await popupPromise;
+
+await expect(popup).toHaveURL(/example/);
+```
+
+### Handling JavaScript dialogs
+
+```javascript
+page.once('dialog', async dialog => {
+    await dialog.accept();
+});
+
+await page.getByRole('button', {
+    name: 'Click for JS Confirm'
+}).click();
+```
+
+Dialogs include:
+- Alert
+- Confirm
+- Prompt
+
+### Handling iframes
+
+An iframe is a web page embedded inside another page.
+
+Example:
+
+```javascript
+const frame = page.frameLocator('#payment-frame');
+
+await frame.getByLabel('Card Number').fill('123456789');
+```
+
+### Interview Questions
+
+**Q1. What is the difference between browser, context and page?**
+
+Browser is the browser instance, context is an isolated session, and page is a tab inside that context.
+
+**Q2. Why does every test get a new context?**
+
+To provide test isolation and prevent cookies or browser state from one test affecting another.
+
+**Q3. When do you use browser.newContext()?**
+
+When I need an independent browser session, such as testing multiple users or different authentication states.
+
+**Q4. How do you handle a popup?**
+
+I listen for the popup event before clicking the element that opens it.
+
+**Q5. How do you handle an iframe?**
+
+Using `frameLocator()` to locate and interact with elements inside the iframe.
+
+**Q6. What is the difference between popup and dialog?**
+
+A popup opens a new page or tab. A dialog is a JavaScript alert, confirm or prompt.
+
+---
+
+## 7. Screenshots, Videos and Traces
+
+### Why do we need screenshots?
+
+Screenshots capture the application state at a particular moment.
+
+They are useful for investigating failed tests and maintaining execution evidence.
+
+### Screenshot example
+
+```javascript
+await page.screenshot({
+    path: 'screenshots/home.png',
+    fullPage: true
+});
+```
+
+Element screenshot:
+
+```javascript
+await page.locator('.product-card')
+    .screenshot({
+        path: 'screenshots/product.png'
+    });
+```
+
+### Automatic screenshots
+
+```javascript
+use: {
+    screenshot: 'only-on-failure'
+}
+```
+
+### Video recording
+
+```javascript
+use: {
+    video: 'retain-on-failure'
+}
+```
+
+### Trace recording
+
+```javascript
+use: {
+    trace: 'retain-on-failure'
+}
+```
+
+### What is Trace Viewer?
+
+Trace Viewer is a Playwright debugging tool that helps investigate test execution.
+
+It can show:
+- Test actions.
+- DOM snapshots.
+- Screenshots.
+- Network activity.
+- Console information.
+- Execution timeline.
+
+### Debugging commands
+
+```bash
+npx playwright test --ui
+
+npx playwright test --debug
+
+npx playwright test --headed
+
+npx playwright codegen https://example.com
+
+npx playwright show-report
+
+npx playwright show-trace trace.zip
+```
+
+### Interview Questions
+
+**Q1. How do you debug a failed Playwright test?**
+
+I first check the error message and HTML report. Then I open Trace Viewer to inspect the failed action, DOM snapshot and network activity. After identifying the root cause, I correct the locator, timing, test data or application issue.
+
+**Q2. What is a trace?**
+
+A trace is a detailed recording of a Playwright test execution that helps us investigate failures.
+
+**Q3. Why do we use screenshots?**
+
+To capture application evidence and understand the UI state during a failure.
+
+**Q4. Why not record traces for every successful test?**
+
+It can increase storage usage and execution overhead. We can retain traces on failure or on the first retry.
+
+---
+
+# WEEK 2 – PLAYWRIGHT FRAMEWORK ARCHITECTURE
+
+## 8. Page Object Model (POM)
+
+### What is Page Object Model?
+
+Page Object Model is a design pattern used in automation frameworks.
+
+We create a separate class for each application page and store its locators and actions inside that class.
+
+Example pages:
+- LoginPage
+- InventoryPage
+- CartPage
+- CheckoutPage
+
+### Why do we use POM?
+
+1. Code reusability.
+2. Less duplication.
+3. Easy maintenance.
+4. Better readability.
+5. Separation of page actions from test scenarios.
+
+### Example
+
+**LoginPage.js**
+
+```javascript
+export class LoginPage {
+
+    constructor(page) {
+
+        this.page = page;
+
+        this.username =
+            page.getByPlaceholder('Username');
+
+        this.password =
+            page.getByPlaceholder('Password');
+
+        this.loginButton =
+            page.getByRole('button', {
+                name: 'Login'
+            });
+    }
+
+    async goto() {
+        await this.page.goto('/');
+    }
+
+    async login(user, pass) {
+
+        await this.username.fill(user);
+
+        await this.password.fill(pass);
+
+        await this.loginButton.click();
+    }
+}
+```
+
+**Login.spec.js**
+
+```javascript
+import { test, expect } from '@playwright/test';
+
+import { LoginPage } from '../pages/LoginPage.js';
+
+test('Login successfully', async ({ page }) => {
+
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.login(
+        'standard_user',
+        'secret_sauce'
+    );
+
+    await expect(page).toHaveURL(/inventory/);
+
+});
+```
+
+### How does new LoginPage(page) work?
+
+1. Playwright provides a page fixture to the test.
+2. The test passes the page to the LoginPage constructor.
+3. The constructor stores the page.
+4. The constructor creates locators.
+5. Page methods use those locators to perform actions.
+
+### Recommended folder structure
+
+```text
+playwright-project/
+│
+├── pages/
+│   ├── LoginPage.js
+│   ├── InventoryPage.js
+│   ├── CartPage.js
+│   └── CheckoutPage.js
+│
+├── tests/
+│   ├── login.spec.js
+│   ├── cart.spec.js
+│   └── checkout.spec.js
+│
+├── fixtures/
+│   └── index.js
+│
+├── test-data/
+│   └── users.js
+│
+├── utils/
+│   └── dataGenerator.js
+│
+├── playwright.config.js
+└── package.json
+```
+
+### Where should assertions be written?
+
+Generally, assertions should be written in test files.
+
+Page objects contain page locators and reusable actions.
+
+Tests decide whether the actual result matches the expected result.
+
+### Interview Questions
+
+**Q1. What is Page Object Model?**
+
+POM is a design pattern where we create separate classes for application pages and store their locators and actions inside them.
+
+**Q2. What are the benefits of POM?**
+
+It improves reusability, readability and maintainability while reducing duplicate code.
+
+**Q3. Why do we pass page into the constructor?**
+
+To allow the page object to control the browser tab provided by Playwright.
+
+**Q4. Should assertions be inside the page object?**
+
+Generally, assertions should remain in the test file because the test defines the expected behaviour.
+
+**Q5. What is a disadvantage of POM?**
+
+It introduces additional files and initial setup. However, it becomes beneficial as the automation framework grows.
+
+**Q6. What is the difference between POM and utility functions?**
+
+POM groups locators and actions related to a particular page. Utilities provide reusable functions that can be used across different pages and tests.
+
+---
+
+## 9. Fixtures
+
+### What is a fixture?
+
+A fixture is a reusable setup mechanism that prepares resources and provides them to test cases.
+
+Playwright provides built-in fixtures such as:
+
+- page
+- browser
+- context
+- request
+
+We can also create custom fixtures.
+
+### Why do we use fixtures?
+
+Without fixtures, we may need to create page objects repeatedly inside every test.
+
+Custom fixtures help us centralize setup and cleanup.
+
+### Example
+
+**fixtures/index.js**
+
+```javascript
+import { test as base } from '@playwright/test';
+
+import { LoginPage } from '../pages/LoginPage.js';
+
+import { InventoryPage } from '../pages/InventoryPage.js';
+
+export const test = base.extend({
+
+    loginPage: async ({ page }, use) => {
+
+        const login = new LoginPage(page);
+
+        await use(login);
+
+    },
+
+    inventoryPage: async ({ page }, use) => {
+
+        const inventory = new InventoryPage(page);
+
+        await use(inventory);
+
+    }
+
+});
+
+export { expect } from '@playwright/test';
+```
+
+**login.spec.js**
+
+```javascript
+import { test, expect } from '../fixtures/index.js';
+
+test('Login test', async ({ loginPage, page }) => {
+
+    await loginPage.goto();
+
+    await loginPage.login(
+        'standard_user',
+        'secret_sauce'
+    );
+
+    await expect(page).toHaveURL(/inventory/);
+
+});
+```
+
+### How do fixtures work?
+
+A fixture has three important stages:
+
+1. Setup.
+2. Use.
+3. Teardown.
+
+Example:
+
+```javascript
+roomFixture: async ({}, use) => {
+
+    console.log('Setup');
+
+    await use('Room 101');
+
+    console.log('Cleanup');
+
+}
+```
+
+The code before `use()` prepares the fixture.
+
+The test uses the provided value while `use()` is active.
+
+The code after `use()` performs cleanup.
+
+### What is base.extend()?
+
+`base.extend()` allows us to extend Playwright's existing test object with custom fixtures.
+
+### What is lazy fixture execution?
+
+A fixture normally runs only when a test requests it, or when another requested fixture depends on it.
+
+### Fixture vs beforeEach
+
+| Fixture | beforeEach |
+|---|---|
+| Provides resources to tests | Runs setup before each test |
+| Supports setup and teardown | Usually used for test-level setup |
+| Can be reused across files | Commonly scoped to a test file or describe block |
+| Supports dependencies | Executes as a hook |
+
+### Interview Questions
+
+**Q1. What is a fixture in Playwright?**
+
+A fixture is a reusable setup mechanism that prepares and provides resources to a test.
+
+**Q2. What is the use of await use()?**
+
+It provides the prepared resource to the test and waits until the test finishes before continuing with teardown.
+
+**Q3. What is base.extend()?**
+
+It is used to create custom fixtures by extending Playwright's built-in test object.
+
+**Q4. Does cleanup run if a test fails?**
+
+Playwright runs fixture teardown as part of its cleanup lifecycle, even when the test fails, subject to process termination or other execution interruptions.
+
+**Q5. Why use fixtures instead of creating page objects in every test?**
+
+They reduce repeated setup and centralize reusable object creation.
+
+**Q6. Is page a fixture?**
+
+Yes. Page is a built-in Playwright fixture.
+
+---
+
+## 10. Hooks
+
+### What are hooks?
+
+Hooks are special functions used to execute setup or cleanup operations at particular stages of test execution.
+
+### Types of hooks
+
+| Hook | Execution | Purpose |
+|---|---|---|
+| beforeEach | Before every test | Prepare test environment |
+| afterEach | After every test | Cleanup or capture evidence |
+| beforeAll | Once before tests in a scope | Shared initial setup |
+| afterAll | Once after tests in a scope | Final cleanup |
+
+### Example
+
+```javascript
+import { test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+
+    await page.goto('/');
+
+});
+
+test('Login test', async ({ page }) => {
+
+    await page.getByPlaceholder('Username')
+        .fill('standard_user');
+
+});
+```
+
+### beforeEach vs beforeAll
+
+**beforeEach:**
+
+Executes before every test.
+
+**beforeAll:**
+
+Executes once before the tests in its applicable scope.
+
+### Why not use beforeAll for every login?
+
+Each test normally receives its own isolated context and page.
+
+A login performed in one test's context is not automatically shared with other tests.
+
+Therefore, logging in through a beforeAll page does not automatically authenticate every test.
+
+We can use authentication state reuse when appropriate.
+
+### When should we use hooks?
+
+- Opening a common URL.
+- Preparing common test conditions.
+- Logging test information.
+- Performing shared cleanup.
+
+### When should we use fixtures?
+
+When we need reusable resources, dependency management and controlled setup/teardown across tests.
+
+### Interview Questions
+
+**Q1. What is the difference between beforeEach and beforeAll?**
+
+beforeEach executes before every test, whereas beforeAll executes once before the tests in its applicable scope.
+
+**Q2. Why not perform login in beforeAll?**
+
+Each test generally receives a separate browser context, so authentication from one context is not automatically available to other tests.
+
+**Q3. Hook vs fixture?**
+
+Hooks execute lifecycle routines. Fixtures provide reusable resources and support their own setup and teardown.
+
+**Q4. What is afterEach used for?**
+
+It can be used for test-level cleanup, capturing evidence or recording execution information.
+
+---
+
+## 11. Test Data and Configuration
+
+### What is test data?
+
+Test data is the information used by automation tests.
+
+Examples:
+- Username.
+- Password.
+- Product details.
+- Customer information.
+- Checkout details.
+
+### What is configuration?
+
+Configuration controls how the automation framework executes.
+
+Examples:
+- Base URL.
+- Browser.
+- Timeout.
+- Retry count.
+- Parallel workers.
+- Screenshot settings.
+
+### Difference
+
+| Test Data | Configuration |
+|---|---|
+| Information used by tests | Execution settings |
+| Users, products, orders | URLs, browsers, timeouts |
+| test-data/ | playwright.config.js and .env |
+
+### Test data example
+
+**users.js**
+
+```javascript
+export const users = {
+
+    standard: {
+        username: 'standard_user',
+        password: 'secret_sauce'
+    },
+
+    locked: {
+        username: 'locked_out_user',
+        password: 'secret_sauce'
+    },
+
+    problem: {
+        username: 'problem_user',
+        password: 'secret_sauce'
+    }
+
+};
+```
+
+Usage:
+
+```javascript
+await loginPage.login(
+    users.standard.username,
+    users.standard.password
+);
+```
+
+### Configuration example
+
+**playwright.config.js**
+
+```javascript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+
+    use: {
+
+        baseURL: 'https://www.saucedemo.com',
+
+        browserName: 'chromium',
+
+        headless: true
+
+    }
+
+});
+```
+
+Now:
+
+```javascript
+await page.goto('/');
+```
+
+Opens the configured base URL.
+
+### What is .env?
+
+`.env` is used to store environment-specific variables and sensitive configuration values.
+
+Example:
+
+```env
+BASE_URL=https://example.com
+USERNAME=standard_user
+PASSWORD=secret_sauce
+```
+
+Use `dotenv` to load the file into `process.env` when needed.
+
+```javascript
+import dotenv from 'dotenv';
+
+dotenv.config();
+```
+
+Never commit real secrets to GitHub.
+
+Provide an `.env.example` containing variable names without actual credentials.
+
+### Interview Questions
+
+**Q1. What is the difference between test data and configuration?**
+
+Test data contains the values used in test scenarios. Configuration controls how the automation framework runs.
+
+**Q2. What is baseURL?**
+
+baseURL defines the common application URL, allowing tests to use relative paths.
+
+**Q3. Why do we maintain separate test data files?**
+
+It reduces duplication and makes test data easier to manage and update.
+
+**Q4. How do you handle environment-specific URLs?**
+
+I use environment variables and Playwright configuration to switch between development, QA and staging environments.
+
+**Q5. Why use .env.example?**
+
+It tells other developers which environment variables are required without exposing actual secret values.
+
+---
+
+## 12. Utilities
+
+### What is a utility?
+
+A utility is a reusable helper function that performs a common task.
+
+Utilities are not restricted to one application page.
+
+### Why do we use utilities?
+
+- Avoid duplicate code.
+- Improve reusability.
+- Simplify test implementation.
+- Centralize common operations.
+
+### Example
+
+**utils/dataGenerator.js**
+
+```javascript
+export function randomString(length = 6) {
+
+    return Math.random()
+        .toString(36)
+        .substring(2, 2 + length);
+
+}
+
+export function randomCheckoutInfo() {
+
+    return {
+
+        firstName: 'Test' + randomString(),
+
+        lastName: 'User' + randomString(),
+
+        postalCode: String(
+            Math.floor(10000 + Math.random() * 90000)
+        )
+
+    };
+
+}
+```
+
+Usage:
+
+```javascript
+const info = randomCheckoutInfo();
+
+await checkoutPage.fillInfo(
+    info.firstName,
+    info.lastName,
+    info.postalCode
+);
+```
+
+### Difference between POM, test data and utilities
+
+| Component | Purpose |
+|---|---|
+| Page Object | Page locators and actions |
+| Test Data | Stores test input values |
+| Utility | Performs reusable helper tasks |
+| Fixture | Provides reusable test resources |
+| Configuration | Controls framework execution |
+
+### Interview Questions
+
+**Q1. What is a utility function?**
+
+A utility function is a reusable helper function used to perform common tasks across multiple tests.
+
+**Q2. What is the difference between a utility and a Page Object?**
+
+A utility performs general reusable tasks. A Page Object contains locators and actions related to a particular application page.
+
+**Q3. Why do we generate random test data?**
+
+To reduce duplicate data conflicts and create unique test records.
+
+**Q4. Give examples of utilities.**
+
+Random data generators, date formatters, file readers and reusable data conversion functions.
+
+---
+
+# WEEK 3 – ADVANCED PLAYWRIGHT AUTOMATION
+
+## 13. Saved Login / Authentication
+
+### What is authentication?
+
+Authentication is the process of verifying a user's identity.
+
+For example, when a user enters a username and password, the application verifies the credentials and establishes an authenticated session.
+
+### What is storageState?
+
+`storageState` saves browser authentication-related state, including cookies and local storage.
+
+We can reuse this state in other test contexts without repeating the login process.
+
+### Why do we use saved authentication?
+
+Imagine 100 tests.
+
+If every test spends 5 seconds logging in:
+
+100 × 5 = 500 seconds.
+
+By performing authentication once and reusing the saved state, we can reduce repeated login operations.
+
+### Authentication setup example
+
+**tests/auth.setup.js**
+
+```javascript
+import { test as setup, expect } from '@playwright/test';
+
+import { users } from '../test-data/users.js';
+
+setup('Save user authentication', async ({ page }) => {
+
+    await page.goto('/');
+
+    await page.getByPlaceholder('Username')
+        .fill(users.standard.username);
+
+    await page.getByPlaceholder('Password')
+        .fill(users.standard.password);
+
+    await page.getByRole('button', {
+        name: 'Login'
+    }).click();
+
+    await expect(page).toHaveURL(/inventory/);
+
+    await page.context().storageState({
+        path: 'playwright/.auth/standard.json'
+    });
+
+});
+```
+
+### Configuration
+
+```javascript
+projects: [
+
+    {
+        name: 'setup',
+        testMatch: /auth\.setup\.js/
+    },
+
+    {
+        name: 'chromium',
+
+        use: {
+            ...devices['Desktop Chrome'],
+
+            storageState: 'playwright/.auth/standard.json'
+        },
+
+        dependencies: ['setup']
+    }
+
+]
+```
+
+### Execution flow
+
+1. Run Playwright tests.
+2. Setup project executes login.
+3. Authentication state is saved.
+4. Main test project loads the saved state.
+5. Tests start with the authenticated session.
+
+### Important point
+
+Saved authentication files contain sensitive session information.
+
+Add the authentication folder to `.gitignore`.
+
+Also, storageState does not automatically preserve sessionStorage.
+
+### Login tests
+
+Login, logout and session-expiry tests should use the correct unauthenticated or authenticated state for their scenario.
+
+To start logged out:
+
+```javascript
+test.use({
+    storageState: {
+        cookies: [],
+        origins: []
+    }
+});
+```
+
+### Interview Questions
+
+**Q1. How do you handle authentication in Playwright?**
+
+I use the authentication setup project to log in once and save the browser state using storageState. Other tests reuse that state.
+
+**Q2. What is storageState?**
+
+It is a Playwright feature used to save and reuse browser authentication-related state, including cookies and local storage.
+
+**Q3. Why is saved authentication useful?**
+
+It reduces repeated login operations and improves test execution efficiency.
+
+**Q4. What is a setup project?**
+
+It is a Playwright project used to perform prerequisite operations before dependent test projects execute.
+
+**Q5. What happens if the saved login expires?**
+
+Tests may be redirected to the login page. I would regenerate the authentication state by running the setup process again.
+
+**Q6. Why should authentication files not be uploaded to GitHub?**
+
+They may contain valid session cookies or tokens that could allow unauthorized access.
+
+---
+
+## 14. API Testing and API Fixtures
+
+### What is API testing?
+
+API testing verifies communication between software components through application programming interfaces.
+
+Instead of interacting with the browser, we send requests directly to the backend.
+
+### Why do we use API testing?
+
+- Validate backend functionality.
+- Verify request and response data.
+- Check status codes.
+- Validate authentication.
+- Create test data quickly.
+- Reduce dependence on UI operations.
+
+### Common HTTP methods
+
+| Method | Purpose |
+|---|---|
+| GET | Retrieve data |
+| POST | Create data |
+| PUT | Replace or update a resource |
+| PATCH | Partially update a resource |
+| DELETE | Delete a resource |
+
+### Important HTTP status codes
+
+| Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 204 | No Content |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 500 | Internal Server Error |
+| 503 | Service Unavailable |
+
+### What is the request fixture?
+
+Playwright provides a built-in `request` fixture for API testing.
+
+Example:
+
+```javascript
+import { test, expect } from '@playwright/test';
+
+test('Create booking', async ({ request }) => {
+
+    const response = await request.post(
+        'https://restful-booker.herokuapp.com/booking',
+        {
+            data: {
+                firstname: 'Hari',
+                lastname: 'Krishnan',
+                totalprice: 100,
+                depositpaid: true,
+
+                bookingdates: {
+                    checkin: '2026-12-20',
+                    checkout: '2026-12-25'
+                }
+            }
+        }
+    );
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.bookingid).toBeTruthy();
+
+});
+```
+
+### GET request example
+
+```javascript
+const response = await request.get(
+    'https://restful-booker.herokuapp.com/booking/1'
+);
+
+expect(response.ok()).toBeTruthy();
+
+const body = await response.json();
+
+console.log(body);
+```
+
+### POST and GET workflow
+
+1. Send POST request to create a booking.
+2. Verify the response.
+3. Extract booking ID.
+4. Send GET request using that ID.
+5. Verify the saved information.
+
+### What is an API-assisted test setup?
+
+It means creating the data required for a UI test through API requests instead of performing all setup steps manually through the browser.
+
+Example:
+
+- Create a customer using API.
+- Open the website.
+- Log in as the customer.
+- Verify customer information in the UI.
+
+### API fixtures
+
+We can use fixtures to create test data before the test and clean it up afterward.
+
+Example structure:
+
+```javascript
+booking: async ({ request }, use) => {
+
+    // Setup
+    const response = await request.post(
+        'https://example.com/api/booking',
+        {
+            data: {
+                name: 'Test User'
+            }
+        }
+    );
+
+    const created = await response.json();
+
+    // Test uses created booking
+    await use(created);
+
+    // Cleanup
+    await request.delete(
+        `https://example.com/api/booking/${created.id}`
+    );
+
+}
+```
+
+The actual cleanup request must use whatever authentication the API requires.
+
+### What is a token?
+
+A token is a credential used to prove authentication or authorization when making API requests.
+
+It is commonly sent through an Authorization header.
+
+```javascript
+headers: {
+    Authorization: `Bearer ${token}`
+}
+```
+
+### What is the Accept header?
+
+The Accept header tells the server which response formats the client can accept.
+
+Example:
+
+```javascript
+headers: {
+    Accept: 'application/json'
+}
+```
+
+### UI testing vs API testing
+
+| UI Testing | API Testing |
+|---|---|
+| Tests user interface | Tests API/backend behaviour |
+| Uses browser interaction | Uses HTTP requests |
+| Usually slower | Usually faster |
+| Checks user experience | Checks data and service responses |
+
+### Interview Questions
+
+**Q1. How do you perform API testing in Playwright?**
+
+I use the built-in request fixture to send HTTP requests such as GET, POST, PUT and DELETE. Then I validate the status code and response body.
+
+**Q2. What is API-assisted setup?**
+
+It is creating the required test data through API calls before executing UI test scenarios.
+
+**Q3. What is the difference between GET and POST?**
+
+GET retrieves information, while POST generally creates a new resource.
+
+**Q4. What is the difference between 401 and 403?**
+
+401 indicates that valid authentication credentials are missing or not accepted. 403 indicates that the request is understood but the user does not have permission.
+
+**Q5. What is a response status code?**
+
+It is a numerical code returned by the server to indicate the result of an HTTP request.
+
+**Q6. What does response.ok() check?**
+
+It checks whether the response status is in the successful 200–299 range.
+
+**Q7. Why do we use API testing along with UI testing?**
+
+API testing validates backend functionality, while UI testing verifies the application's behaviour from the user's perspective.
+
+**Q8. What tools are used for API testing?**
+
+Postman, REST Assured, Playwright API testing and Python Requests.
+
+---
+
+## 15. Data-Driven Testing
+
+### What is data-driven testing?
+
+Data-driven testing means executing the same test scenario using multiple sets of input data.
+
+Instead of writing separate test cases for every input combination, we reuse the same test logic.
+
+### Why do we use it?
+
+- Reduce duplicate code.
+- Test multiple input combinations.
+- Improve test coverage.
+- Simplify test maintenance.
+
+### Example
+
+```javascript
+const loginCases = [
+
+    {
+        user: 'standard_user',
+        pass: 'secret_sauce',
+        error: null
+    },
+
+    {
+        user: 'locked_out_user',
+        pass: 'secret_sauce',
+        error: 'locked out'
+    },
+
+    {
+        user: 'standard_user',
+        pass: 'wrong',
+        error: 'do not match'
+    },
+
+    {
+        user: '',
+        pass: '',
+        error: 'Username is required'
+    }
+
+];
+
+for (const { user, pass, error } of loginCases) {
+
+    test(`Login test for ${user || 'empty user'}`, async ({
+        loginPage,
+        page
+    }) => {
+
+        await loginPage.goto();
+
+        await loginPage.login(user, pass);
+
+        if (error) {
+
+            await expect(
+                page.getByTestId('error')
+            ).toContainText(error);
+
+        } else {
+
+            await expect(page).toHaveURL(/inventory/);
+
+        }
+
+    });
+
+}
+```
+
+### How does it work?
+
+1. Prepare multiple test data combinations.
+2. Store them in an array.
+3. Loop through the array.
+4. Create a test for each data combination.
+5. Execute the same test logic with different inputs.
+6. Verify the expected result.
+
+### Important point
+
+Each generated test should have a unique title so that test reports clearly identify each scenario.
+
+### Where can we store test data?
+
+- JavaScript files.
+- JSON files.
+- CSV files.
+- External databases.
+
+### When should we use data-driven testing?
+
+When the test steps remain the same but the input values and expected results change.
+
+### Interview Questions
+
+**Q1. What is data-driven testing?**
+
+It is a testing approach where the same test logic is executed with multiple sets of input data.
+
+**Q2. How do you implement data-driven testing in Playwright?**
+
+I can use arrays or external data files and generate separate test cases for each data combination.
+
+**Q3. Why do we use data-driven testing?**
+
+It reduces duplicate code and helps validate application behaviour with different inputs.
+
+**Q4. When should you avoid data-driven testing?**
+
+When scenarios have significantly different execution steps or when there is only one simple test case.
+
+**Q5. Where do you maintain test data?**
+
+I generally maintain reusable test data in separate JavaScript, JSON or CSV files.
+
+---
+
+## 16. Tags and Test Selection
+
+### What are tags?
+
+Tags are labels assigned to tests to categorize and filter test execution.
+
+Examples:
+
+- @smoke
+- @regression
+- @negative
+- @sanity
+
+### Why do we use tags?
+
+We don't always need to execute the complete test suite.
+
+Tags help us execute only the required test cases.
+
+### Example
+
+```javascript
+test('Login test', {
+    tag: '@smoke'
+}, async ({ page }) => {
+
+    // Test steps
+
+});
+```
+
+Multiple tags:
+
+```javascript
+test('Invalid login', {
+    tag: ['@regression', '@negative']
+}, async ({ page }) => {
+
+    // Test steps
+
+});
+```
+
+### Smoke testing
+
+Smoke testing verifies the critical functionality of an application after a new build or deployment.
+
+Example:
+- Login.
+- Dashboard loading.
+- Product listing.
+- Basic checkout.
+
+### Regression testing
+
+Regression testing verifies that existing functionality still works after code changes or new feature implementation.
+
+### Running tests by tags
+
+Run smoke tests:
+
+```bash
+npx playwright test --grep "@smoke"
+```
+
+Run everything except smoke:
+
+```bash
+npx playwright test --grep-invert "@smoke"
+```
+
+Run multiple tags:
+
+```bash
+npx playwright test --grep "@smoke|@negative"
+```
+
+List matching tests without executing:
+
+```bash
+npx playwright test --grep "@smoke" --list
+```
+
+### Other useful commands
+
+```bash
+npx playwright test login.spec.js
+
+npx playwright test login.spec.js:12
+
+npx playwright test -g "Login test"
+
+npx playwright test --project=chromium
+
+npx playwright test --last-failed
+```
+
+### What is test.only?
+
+It executes only the selected test.
+
+```javascript
+test.only('Login test', async ({ page }) => {
+});
+```
+
+Do not commit `test.only` because it can prevent other tests from executing.
+
+### What is test.skip?
+
+It skips a test.
+
+```javascript
+test.skip('Temporarily skipped test', async ({ page }) => {
+});
+```
+
+### Interview Questions
+
+**Q1. What are tags in Playwright?**
+
+Tags are labels used to categorize tests and filter which test cases should execute.
+
+**Q2. What is the difference between smoke and regression testing?**
+
+Smoke testing checks critical functionality after a build. Regression testing verifies that existing functionality has not been affected by changes.
+
+**Q3. How do you execute only smoke tests?**
+
+```bash
+npx playwright test --grep "@smoke"
+```
+
+**Q4. What is test.only?**
+
+It executes only the selected test and is useful during local debugging. It should not be committed.
+
+**Q5. How do you check which tests will run without executing them?**
+
+Using the `--list` command-line option.
+
+**Q6. Why can a broken import affect a tagged test run?**
+
+Playwright must load test files before filtering matching tests. A broken import can prevent test discovery and execution.
+
+---
+
+## 17. Parallel Execution
+
+### What is parallel execution?
+
+Parallel execution means running multiple tests simultaneously instead of executing every test one after another.
+
+Playwright uses worker processes to execute tests.
+
+### What is a worker?
+
+A worker is a separate process that executes tests using its own browser resources.
+
+### Why do we use parallel execution?
+
+- Reduce execution time.
+- Improve testing efficiency.
+- Run larger automation suites faster.
+- Make better use of available CPU resources.
+
+### Configuration
+
+```javascript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+
+    fullyParallel: true,
+
+    workers: process.env.CI ? 2 : undefined
+
+});
+```
+
+### Important settings
+
+| Setting | Purpose |
+|---|---|
+| fullyParallel | Allows tests within files to run in parallel |
+| workers: 1 | Runs with one worker |
+| workers: 4 | Allows up to four workers |
+| workers: undefined | Lets Playwright choose the worker count |
+
+Without `fullyParallel`, Playwright can run different files in parallel while keeping tests within a file in order.
+
+### Execution commands
+
+```bash
+npx playwright test --workers=1
+
+npx playwright test --workers=4
+```
+
+### What makes tests independent?
+
+Each test should:
+- Have its own browser context.
+- Create its own test data.
+- Avoid depending on another test.
+- Avoid modifying shared records.
+- Clean up its own data.
+
+### Common problems with parallel execution
+
+1. Multiple tests updating the same record.
+2. Tests depending on another test.
+3. Shared test data conflicts.
+4. Counting records in a changing shared list.
+5. Shared accounts or environment limitations.
+
+### What is serial execution?
+
+Serial execution means tests in a group execute in order.
+
+Example:
+
+```javascript
+test.describe('Checkout journey', () => {
+
+    test.describe.configure({
+        mode: 'serial'
+    });
+
+    test('Step 1', async ({ page }) => {
+    });
+
+    test('Step 2', async ({ page }) => {
+    });
+
+});
+```
+
+Serial execution should be used carefully because a failure can cause dependent tests to be skipped.
+
+### Interview Questions
+
+**Q1. What is parallel execution?**
+
+It is executing multiple test cases simultaneously using multiple workers to reduce total execution time.
+
+**Q2. What is a worker in Playwright?**
+
+A worker is a separate process responsible for executing tests.
+
+**Q3. How do you control workers?**
+
+Through the Playwright configuration file or the `--workers` command-line option.
+
+**Q4. What makes a test suitable for parallel execution?**
+
+It should be independent and should not depend on shared data or another test's execution.
+
+**Q5. A test passes individually but fails in parallel execution. Why?**
+
+It may have shared-state issues, test-data conflicts or dependencies on another test.
+
+**Q6. When do you use serial mode?**
+
+Only when test steps genuinely depend on execution order. Independent tests are generally preferable.
+
+---
+
+# IMPORTANT INTERVIEW EXTRAS
+
+## 18. Playwright vs Selenium
+
+This is an important comparison question for automation interviews.
+
+| Feature | Playwright | Selenium |
+|---|---|---|
+| Browser communication | Playwright browser automation protocols | WebDriver |
+| Auto-waiting | Built-in actionability waiting | Explicit waits commonly used |
+| Language support | JavaScript, TypeScript, Python, Java, .NET | Java, Python, C#, JavaScript and others |
+| Browser support | Chromium, Firefox, WebKit | Chrome, Firefox, Edge, Safari and others |
+| API testing | Built-in request API | Usually requires additional libraries |
+| Debugging | Trace Viewer, UI mode | Logs, screenshots and other tools |
+| Parallel execution | Playwright Test workers | Framework and Grid support |
+| Browser isolation | Browser contexts | Browser sessions |
+
+### Interview Question
+
+**Q. Which do you prefer, Selenium or Playwright, and why?**
+
+Sample answer:
+
+I prefer Playwright for modern web application automation because it provides built-in auto-waiting, browser context isolation, Trace Viewer and parallel execution support.
+
+It helps me build reliable automation tests with less additional setup.
+
+However, Selenium is also a strong automation tool, especially in established enterprise frameworks and environments that require its broad ecosystem and language support.
+
+---
+
+## 19. Debugging Cheat Sheet
+
+| Error | Possible cause | What to do |
+|---|---|---|
+| Strict mode violation | Multiple elements matched | Make locator unique |
+| Timeout exceeded | Element not found or operation too slow | Inspect trace and locator |
+| Test fails only in full suite | Shared state or dependencies | Isolate test data |
+| Fails in CI only | Environment or configuration difference | Compare CI and local setup |
+| No tests found | Test loading or naming problem | Check first error in terminal |
+| Undefined property | Incorrect property name | Verify object keys |
+| Login page appears | Missing or invalid authentication state | Check storageState |
+| Fixture not found | Incorrect fixture name or import | Check fixture registration |
+| Cannot find module | Wrong import path | Verify filename and path |
+| Test runs too slowly | Unnecessary waits or repeated setup | Optimize execution |
+
+---
+
+## 20. Real Problems and Interview Stories
+
+These examples come from our practical Playwright learning and debugging work.
+
+### Problem 1: Strict mode violation
+
+**Issue:** Locator matched three elements.
+
+**Root cause:** The locator was too generic.
+
+**Solution:** Added an accessible name to identify the correct button.
+
+**Interview explanation:**
+
+I faced a strict mode violation because my locator matched multiple elements. I inspected the page and made the locator more specific using the button's accessible name.
+
+### Problem 2: Case-sensitive property name
+
+**Issue:**
+
+```javascript
+info.LastName
+```
+
+Returned undefined.
+
+**Root cause:**
+
+The actual property was:
+
+```javascript
+info.lastName
+```
+
+**Solution:** Corrected the property name.
+
+**Interview explanation:**
+
+I faced an issue where a form field was not receiving data. After debugging, I found that the property name had incorrect capitalization. JavaScript property names are case-sensitive, so I corrected the reference.
+
+### Problem 3: Incorrect filename
+
+**Issue:** Test file failed to load.
+
+**Root cause:** Incorrect import filename.
+
+**Solution:** Verified the actual filename and corrected the import.
+
+### Problem 4: Duplicate import
+
+**Issue:** The test file crashed during loading.
+
+**Root cause:** The same test object was imported incorrectly from multiple modules.
+
+**Solution:** Removed the duplicate import and used the custom fixture import consistently.
+
+### Problem 5: Wrong beforeEach import
+
+**Issue:** Unexpected hook behaviour.
+
+**Root cause:** The editor imported `beforeEach` from Node's test module instead of Playwright.
+
+**Solution:** Used Playwright's test object:
+
+```javascript
+test.beforeEach(async ({ page }) => {
+});
+```
+
+### Problem 6: Saved login but wrong URL
+
+**Issue:** The test unexpectedly opened the login page.
+
+**Root cause:** The test called `loginPage.goto()`, which opened the root login URL.
+
+**Solution:** Navigated directly to the authenticated page being tested.
+
+### Problem 7: API works in tests but not browser
+
+**Issue:** API returned different responses depending on the request.
+
+**Root cause:** The server expected an `Accept: application/json` header.
+
+**Solution:** Inspected the HTTP request and added the required header.
+
+### Problem 8: Git index.lock
+
+**Issue:** Git commands were blocked.
+
+**Root cause:** An interrupted Git operation left a stale lock file.
+
+**Solution:** Closed other Git processes, confirmed no Git operation was running and removed the stale lock file.
+
+### Problem 9: Secret uploaded to GitHub
+
+**Issue:** A password was already committed.
+
+**Root cause:** `.gitignore` was added after the file was tracked.
+
+**Solution:** Removed it from tracking, rotated the exposed credential and addressed the sensitive value in repository history where necessary.
+
+---
+
+# FINAL RAPID-FIRE INTERVIEW ROUND
+
+## Top 20 Questions
+
+**1. What is Playwright?**
+
+Playwright is an open-source browser automation framework developed by Microsoft. It supports end-to-end testing and API testing.
+
+**2. What is auto-waiting?**
+
+Playwright automatically waits for the required actionability conditions before performing an action.
+
+**3. What is a locator?**
+
+A locator identifies an element on the web page.
+
+**4. What is a strict mode violation?**
+
+It occurs when a locator matches multiple elements for an operation requiring a unique target.
+
+**5. What is Page Object Model?**
+
+A design pattern that separates page locators and actions into reusable classes.
+
+**6. What are fixtures?**
+
+Reusable setup mechanisms that provide resources to tests.
+
+**7. What are hooks?**
+
+Functions that execute at specific stages of test execution.
+
+**8. What is storageState?**
+
+A feature used to save and reuse browser authentication-related state.
+
+**9. What is API testing?**
+
+Testing backend services through HTTP requests and responses.
+
+**10. What is data-driven testing?**
+
+Executing the same test logic with different sets of test data.
+
+**11. What are tags?**
+
+Labels used to categorize and filter tests.
+
+**12. What is parallel execution?**
+
+Executing multiple tests simultaneously using workers.
+
+**13. What is a browser context?**
+
+An isolated browser session with separate cookies and storage.
+
+**14. What is a trace?**
+
+A detailed recording of test execution used for debugging.
+
+**15. What is the difference between GET and POST?**
+
+GET retrieves data, while POST generally creates data.
+
+**16. What is the difference between 401 and 403?**
+
+401 relates to authentication failure; 403 relates to insufficient permission.
+
+**17. What is the difference between smoke and regression testing?**
+
+Smoke checks critical functionality; regression checks whether existing functionality still works after changes.
+
+**18. Why should we avoid fixed waits?**
+
+They create unnecessary delays and do not guarantee that the application is ready.
+
+**19. What is a flaky test?**
+
+A test that sometimes passes and sometimes fails without relevant code changes.
+
+**20. How do you debug a failed test?**
+
+I check the error message, report, screenshot and trace to identify the root cause.
+
+---
+
+# HOW TO EXPLAIN OUR FRAMEWORK IN AN INTERVIEW
+
+### 30–60 second answer
+
+I worked on a Playwright automation framework using JavaScript and the Page Object Model.
+
+I separated the framework into page objects, test files, fixtures, test data and utility functions.
+
+I used custom fixtures for reusable setup, storageState for authentication, and API requests for test-data creation and cleanup.
+
+I also implemented smoke and regression test selection using tags, parallel execution using workers, and debugging through screenshots and Trace Viewer.
+
+This structure helps improve code reusability, maintainability and execution efficiency.
+
+---
+
+# FINAL REVISION CHECKLIST
+
+## Week 1 – Fundamentals
+
+- [ ] Git and GitHub
+- [ ] Git commands and Git workflow
+- [ ] JavaScript async and await
+- [ ] Classes and objects
+- [ ] Constructors and modules
+- [ ] Locators
+- [ ] Filtering and chaining
+- [ ] Strict mode violation
+- [ ] Assertions
+- [ ] Auto-waiting
+- [ ] Timeouts
+- [ ] Browser, context and page
+- [ ] Popups, dialogs and iframes
+- [ ] Screenshots, videos and traces
+
+## Week 2 – Framework Architecture
+
+- [ ] Page Object Model
+- [ ] Page classes and constructors
+- [ ] Fixtures
+- [ ] Fixture setup and teardown
+- [ ] Hooks
+- [ ] beforeEach and beforeAll
+- [ ] Test data
+- [ ] Configuration
+- [ ] Environment variables
+- [ ] Utilities
+- [ ] Framework folder structure
+
+## Week 3 – Advanced Automation
+
+- [ ] Authentication
+- [ ] storageState
+- [ ] Setup projects
+- [ ] API testing
+- [ ] HTTP methods
+- [ ] HTTP status codes
+- [ ] API fixtures
+- [ ] Data-driven testing
+- [ ] Tags
+- [ ] Smoke and regression
+- [ ] Test selection
+- [ ] Parallel execution
+- [ ] Workers
+- [ ] Independent test execution
+
+## Final learning objective
+
+For every topic, make sure you can:
+
+1. Explain what it is.
+2. Explain why we use it.
+3. Explain how it works.
+4. Write a practical code example.
+5. Explain where it is used in a real QA project.
+6. Answer follow-up interview questions.
+7. Explain a problem you faced and how you solved it.
+
+**Remember:** Don't just memorize the answers. Understand the concept well enough to explain it naturally to an interviewer.
